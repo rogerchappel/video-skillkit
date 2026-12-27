@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -248,6 +248,37 @@ test("reports malformed core manifest fields without throwing", async (t) => {
       await rm(tmp, { recursive: true, force: true });
     });
   }
+});
+
+test("rejects symlinked assets that resolve outside the repository", async () => {
+  const tmp = await mkdtemp(path.join(os.tmpdir(), "video-skillkit-"));
+  const repoRoot = path.join(tmp, "repo");
+  const outside = path.join(tmp, "outside");
+  await mkdir(path.join(repoRoot, "assets"), { recursive: true });
+  await mkdir(outside);
+  await writeFile(path.join(outside, "secret.png"), "fixture");
+  await symlink(outside, path.join(repoRoot, "linked"), "dir");
+  await symlink(path.join(outside, "secret.png"), path.join(repoRoot, "assets", "linked.png"));
+  await writeFile(path.join(repoRoot, "assets", "valid.png"), "fixture");
+  const manifest = {
+    schemaVersion: "video-skillkit.v1", repoRoot, title: "Containment", hook: "Check files",
+    script: "Validate local assets.",
+    product: { name: "Containment", description: "Test symlink handling.", evidence: [] },
+    scenes: [{ id: "scene-1", visual: "Assets", voiceover: "Stay local." }],
+    captions: ["Assets stay local."], safetyNotes: ["Keep assets in the repository."],
+    assets: [{ path: "assets/valid.png" }, { path: "assets/linked.png" }, { path: "linked/secret.png" }]
+  };
+  const file = path.join(tmp, "video.json");
+  await writeFile(file, JSON.stringify(manifest));
+
+  const report = await validateManifest(file);
+
+  assert.equal(report.ok, false);
+  assert.deepEqual(report.errors, [
+    "Asset escapes repo root: assets/linked.png",
+    "Asset escapes repo root: linked/secret.png"
+  ]);
+  await rm(tmp, { recursive: true, force: true });
 });
 
 test("rejects assets in sibling directories with a shared path prefix", async () => {

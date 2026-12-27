@@ -1,4 +1,4 @@
-import { readFile, stat } from "node:fs/promises";
+import { realpath, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
 export async function validateManifest(manifestPath) {
@@ -76,6 +76,7 @@ export async function validateManifest(manifestPath) {
     ? path.resolve(manifest.repoRoot)
     : path.dirname(absolute);
   const assets = manifest.assets === undefined ? [] : manifest.assets;
+  const realRepoRoot = await realpath(repoRoot).catch(() => repoRoot);
   if (!Array.isArray(assets)) {
     errors.push("assets must be an array");
   }
@@ -100,6 +101,12 @@ export async function validateManifest(manifestPath) {
     }
     if (!(await isFile(assetPath))) {
       errors.push(`Missing asset: ${asset.path}`);
+      continue;
+    }
+    const realAssetPath = await realpath(assetPath).catch(() => null);
+    const realRelativeAssetPath = realAssetPath === null ? ".." : path.relative(realRepoRoot, realAssetPath);
+    if (realRelativeAssetPath === ".." || realRelativeAssetPath.startsWith(`..${path.sep}`) || path.isAbsolute(realRelativeAssetPath)) {
+      errors.push(`Asset escapes repo root: ${asset.path}`);
     }
   }
 
