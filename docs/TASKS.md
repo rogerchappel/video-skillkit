@@ -9,8 +9,11 @@
 - [x] Add smoke command.
 - [x] Document release-candidate checks.
 
+## Completed
+
+- [x] Add changelog parsing ([implementation](../src/changelog.js), [tests](../test/changelog.test.js)).
+
 ## Next
 
-- Add changelog parsing.
 - Add per-platform aspect ratio guidance.
 - Add richer claim evidence annotations.
