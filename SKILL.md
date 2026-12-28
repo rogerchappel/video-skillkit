@@ -14,6 +14,14 @@ Use this skill when an agent needs to prepare a product demo, launch clip, or sh
 
 The skill only reads local files and writes local Markdown/JSON outputs. It does not render media, upload assets, call video APIs, or post to social platforms.
 
+## Platform and Aspect-Ratio Planning
+
+The generated brief and V1 JSON are platform-neutral and do not choose or
+validate a delivery ratio. For planning, common canvases are 16:9 landscape
+(e.g. 1920×1080), 9:16 vertical, and 1:1 square. Treat these as examples only:
+confirm the destination's current specifications and safe areas before
+rendering. See [platform aspect-ratio guidance](docs/platform-aspect-ratios.md).
+
 ## Approval Requirements
 
 Ask for explicit approval before using any downstream media-generation, voice, likeness, upload, or social-posting tool.

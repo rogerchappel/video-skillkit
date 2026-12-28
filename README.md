@@ -21,6 +21,15 @@ video-skillkit validate video-plan/video.json
 The `brief` command emits `video.json` for downstream tools and `brief.md` for human review.
 Unknown options, extra positional arguments, and `--out` without a value are rejected with usage guidance.
 
+### Platform and aspect-ratio planning
+
+The CLI output and V1 manifest are platform-neutral: they do not select or
+validate aspect ratios. For production planning only, common canvases include
+16:9 landscape (for example, 1920×1080), 9:16 vertical, and 1:1 square. These
+are suggestions, not platform guarantees; confirm current destination
+requirements and framing safe areas in the downstream rendering workflow.
+See [platform aspect-ratio guidance](docs/platform-aspect-ratios.md).
+
 ### Changelog parsing
 
 The library exports `parseChangelog(markdown)` and `readChangelog(repoDir)` from
