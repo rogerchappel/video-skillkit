@@ -12,8 +12,8 @@
 ## Completed
 
 - [x] Add changelog parsing ([implementation](../src/changelog.js), [tests](../test/changelog.test.js)).
+- [x] Add per-platform aspect ratio guidance ([guide](platform-aspect-ratios.md), [README overview](../README.md#platform-and-aspect-ratio-planning)).
 
 ## Next
 
-- Add per-platform aspect ratio guidance.
 - Add richer claim evidence annotations.
